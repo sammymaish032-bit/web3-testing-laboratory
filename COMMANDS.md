@@ -259,3 +259,232 @@ Transferred 50 ETH from Account 1 to Account 2 on Samuel Private Learning Chain.
 - Initial sender nonce: `0`
 
 **Learning note:** Ethereum represents ETH amounts in Wei. One ETH equals 10^18 Wei.
+
+# Avalanche Academy – GitHub Codespaces Setup & Troubleshooting
+
+## 1. Environment Overview
+
+**Project:** Avalanche Starter Kit  
+**Environment:** GitHub Codespaces  
+**Repository:** `web3-testing-laboratory`
+
+This environment uses a preconfigured Docker development container to provide the tools required for Avalanche blockchain development.
+
+### Installed development tools
+
+| Tool | Verified version |
+|---|---|
+| Avalanche CLI | 1.8.4 |
+| Foundry Forge | 1.10.1 |
+| Foundry Cast | 1.10.1 |
+| Anvil | 1.10.1 |
+| Docker | 29.10.1 |
+| AWM Relayer | Help command verified |
+
+## 2. Debian Trixie Compatibility Error
+
+### Problem
+
+The initial Codespaces container build failed with:
+
+```text
+Unsupported distribution version 'trixie'.
+
+Support distributions include:
+bookworm buster bullseye bionic focal jammy
+
+ERROR: Feature "Docker (Docker-in-Docker)"
+failed to install!
+```
+
+### Root cause
+
+The Dockerfile originally contained:
+
+```dockerfile
+FROM mcr.microsoft.com/devcontainers/base
+```
+
+The unpinned `latest` image resolved to Debian Trixie.
+
+The Docker-in-Docker feature did not support that distribution.
+
+### First attempted fix
+
+The `.devcontainer/devcontainer.json` configuration was changed from:
+
+```json
+"ghcr.io/devcontainers/features/docker-in-docker:1": {}
+```
+
+To:
+
+```json
+"ghcr.io/devcontainers/features/docker-in-docker:1": {
+    "moby": false
+}
+```
+
+This correctly changed the Moby installation option, but did not resolve the unsupported Debian distribution.
+
+### Final fix
+
+The Dockerfile base image was pinned to Debian Bookworm:
+
+```dockerfile
+FROM mcr.microsoft.com/devcontainers/base:bookworm
+```
+
+The Docker-in-Docker configuration was retained:
+
+```json
+"ghcr.io/devcontainers/features/docker-in-docker:1": {
+    "moby": false
+}
+```
+
+The Codespace was then rebuilt.
+
+**Result:** The container image built successfully and the development tools became accessible.
+
+## 3. Tool Verification Commands
+
+The following commands were used to verify the environment.
+
+### Avalanche CLI
+
+```bash
+avalanche -h
+avalanche --version
+```
+
+Expected version:
+
+```text
+avalanche version 1.8.4
+```
+
+### Foundry
+
+```bash
+forge --version
+cast --version
+anvil --version
+```
+
+Verified version:
+
+```text
+1.10.1
+```
+
+### AWM Relayer
+
+```bash
+awm-relayer --help
+```
+
+Expected result: Displays usage instructions and configuration options.
+
+### Docker
+
+```bash
+docker --version
+```
+
+Verified version:
+
+```text
+Docker version 29.10.1
+```
+
+### Operating system
+
+```bash
+cat /etc/os-release
+```
+
+Expected distribution codename:
+
+```text
+bookworm
+```
+
+## 4. Important Concepts Learned
+
+### What is a Dockerfile?
+
+A Dockerfile defines how a development container is constructed.
+
+It specifies the base operating system, dependencies, installations and configuration.
+
+### What is a Dev Container?
+
+A Dev Container provides a preconfigured development environment with the tools and dependencies needed for a project.
+
+GitHub Codespaces uses this configuration to create a cloud-based development workspace.
+
+### What is Anvil?
+
+Anvil is Foundry's local Ethereum-compatible development node.
+
+It allows developers to run a local blockchain, deploy smart contracts and simulate transactions without using a public network.
+
+### Difference between WSL2 and Codespaces
+
+| WSL2 Ubuntu | GitHub Codespaces |
+|---|---|
+| Runs locally on the computer | Runs in the cloud |
+| Tools installed manually | Tools bundled into a container |
+| Local Anvil instance | Codespaces Anvil instance |
+| Local environment configuration | Dev Container configuration |
+
+The two environments are independent. Installing Foundry in WSL2 does not automatically install it in Codespaces.
+
+## 5. Startup Troubleshooting
+
+The container build succeeded, but the post-start process appeared to stall at:
+
+```bash
+avalanche config metrics enable
+```
+
+The process was identified using:
+
+```bash
+ps -ef | grep -E 'configure-ports|avalanche config|git submodule' | grep -v grep
+```
+
+The Avalanche CLI was independently verified using:
+
+```bash
+avalanche --version
+```
+
+This returned version 1.8.4.
+
+The `.devcontainer/configure-ports.sh` script was also inspected.
+
+**Important:** Successful CLI verification does not independently prove that every post-start hook completed. If startup hangs again, inspect the active process and Codespaces creation log before changing configuration.
+
+## 6. Important Security Practices
+
+- Never commit wallet private keys or recovery phrases to GitHub.
+- Use environment variables or Codespaces secrets for sensitive credentials.
+- Use dedicated test wallets for testnet development.
+- Check port visibility before exposing development services publicly.
+- Never use sample or test credentials to protect real funds.
+
+## 7. Final Outcome
+
+The Debian compatibility issue was resolved by pinning the development container to Debian Bookworm while retaining the Docker-in-Docker feature with `moby: false`.
+
+Avalanche CLI, Forge, Cast, Anvil, AWM Relayer and Docker all passed their respective command-line checks.
+
+**Status:** Core development tools verified and ready for Avalanche and Solidity development.
+
+---
+
+**Future reference:** When a Codespaces container fails during feature installation, inspect the creation log first. Check the base operating system against the distribution support requirements of the failing feature before reinstalling development tools.
+
+
