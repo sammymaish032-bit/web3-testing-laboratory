@@ -92,3 +92,4 @@ code:     avalanche network start
 
 Then go to ports and right click , go to port 9650 and make it public
 
+to stop :  avalanche network stop
