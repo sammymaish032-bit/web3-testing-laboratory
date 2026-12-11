@@ -1,0 +1,87 @@
+First code:
+##############################
+
+avalanche blockchain create <name> --sovereign=false  # replace name with L1 name of your choice
+example:
+
+avalanche blockchain create myblockchain --sovereign=false
+
+##############################
+
+Select Virtual Machine
+You will be prompted a wizard to configure your Avalanche L1. In the first question, select Subnet-EVM:
+
+? Which Virtual Machine would you like to use?: 
+  ▸ Subnet-EVM
+    Custom VM
+    Explain the difference
+Select Default EVM Configuration
+In the second question, select I want to use defaults for a test environment:
+
+? Do you want to use default values for the Blockchain configuration?: 
+  ▸ I want to use defaults for a test environment
+    I want to use defaults for a production environment
+    I don't want to use default values
+    Explain the difference
+After the completing the configuration, you should see something like this:
+
+@martineckardt ➜ /workspaces/avalanche-starter-kit (main) $ avalanche blockchain create myblockchain
+✔ Subnet-EVM
+✔ I want to use defaults for a test environment
+Chain ID: 9999
+Token Symbol: TOK
+✔ Token Symbol: TOK
+prefunding address 0x8db97C7cEcE249c2b98bDC0226Cc4C2A57BF52FC with balance 1000000000000000000000000
+Installing subnet-evm-v0.6.8...
+subnet-evm-v0.6.8 installation successful
+✓ Successfully created blockchain configuration
+This command creates the config files genesis.json and sidecar.json inside: ~/.avalanche-cli/subnets/<name>. If you want, you can retrieve the current config with the following command:
+
+avalanche blockchain describe <name>
+
+
+#####################
+
+To deploy your Avalanche L1, run
+avalanche blockchain deploy <name>
+So in our case:
+
+avalanche blockchain deploy myblockchain
+
+
+WHAT WE JUST DID 
+
+                                                             GitHub Codespaces
+
+                                                    Your cloud development environment
+
+                                                                  []
+                                                                  []
+
+                                                               AvalancheGo
+
+                                                              Node software
+
+                                                                  []
+                                                                  []
+           Local Avalanche Network
+                  Node 1                                                                        Node 2                                    
+                 Running                                                                        Running
+
+
+                                                                myblockchain
+                                                              Chain ID 9999
+                                                           Subnet-EVM blockchain
+
+
+######################A FEW DIFFERENCES TO UNDERSTAND BETWEEN LOCAL NETWORK AND FUJI TESTNET####################################
+
+                       Feature	Local Network	                                 Fuji Testnet
+Infrastructure	          Your Codespace	                           Public Avalanche test environment
+Accessibility	           Primarily your environment	                  Other users can access it
+Tokens	                  Development tokens                          	Test AVAX and test tokens
+Validators	            Locally controlled nodes                    	Network validator infrastructure
+Internet access	       Not required for local operation	                          Required
+Real monetary value               	None	                                          None
+
+                                                              
