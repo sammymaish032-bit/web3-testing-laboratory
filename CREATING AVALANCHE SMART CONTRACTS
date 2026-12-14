@@ -409,3 +409,211 @@ As a result we should get the number we have stored earlier:
 @martineckardt ➜ /workspaces/avalanche-starter-kit (main) $ cast call --rpc-url local-c 0x17aB05351fC94a1a67Bf3f56DdbB941aE6c63E25 "getNum()(uint)"
 42
 
+
+cast send --rpc-url local-c --private-key $PK 0x5DB9A7629912EBF95876228C24A848de0bfB43A9 "setNum(uint)" 42
+
+Control Flow
+More about Solidity
+
+When first learning about how to write smart contract functions, we first focus on making sure that our syntax is correct before everything else. Therefore, if you have looked deeply into your starter code, you will notice that your code is purely sequential. That is, every single line of code inside of your functions are executed in a linear manner. While easy to write and understand, writing purely sequential code means that our contracts will behave the exact same way, regardless of the arguments passed in or the state of the contract. If we want our functions to behave differently based on the arguments passed in and the state of the contract, we will want to embrace control flow in our code
+
+If/Else Statements
+The first type of control flow that we will examine is the if/else statement; below is an example of an if/else statement in Solidity:
+
+
+if (<boolean-statement>) {
+    
+} else {
+  
+}
+If we wanted to add multiple branches to our if/else statement, we would do the following:
+
+
+if (<boolean-statement>) {
+    
+} else if (<boolean-statement>) {
+       
+} else {
+  
+}
+For Loops
+The next type of control flow that we will examine are for-loops; for-loops allow us to iterate over a range of integers. Below is the general syntax for for-loops:
+
+
+for (<loop-variable>; <loop-condition>; <loop-incrementer>) {
+  
+}
+Below is an implementation of the factorial algorithm, which uses for-loops:
+
+
+function factorial(uint256 num) public pure returns(uint256) {
+    if (num == 0) {
+      return 1;
+    } else if (num == 1) {
+      return 1;
+    }
+    uint256 result = num;
+    for (uint i = 2; i < num; i++) {
+      result = result * i;
+    }
+    return result;
+}
+Although not necessary, we usual set the type of the loop variable to type uint256 (uint) as this will become useful when indexing into arrays.
+
+While Loops
+The last type of control flow that we will examine are while loops. Below is the general syntax of while loops in Solidity:
+
+
+while (<boolean-condition>) {
+       
+}
+Data Structures
+More about Solidity
+
+Like with all programming languages, Solidity offers us a way to store multiple values in one location via built-in data structures. In this section, we will look at the following:
+
+Mappings
+Structs
+Static Arrays
+Dynamic Arrays
+Let's get started!
+
+Mappings
+Mappings in Solidity are similar to data structures like dictionaries found in other programming languages (e.g. Python). At its most basic level, mappings allow us to store key-value pairs. Unlike the types we explored earlier in this course, mappings can only be instantiated as state variables (i.e. we cannot create a new mapping data structure within the body of a function). Furthermore, declaring a mapping and defining key-values of a pair must be done separately. Below is the general syntax for a mapping:
+
+
+mapping(<key-type> => (value-type)) <optional-visibility> <mapping-name>;
+Below shows an example of how to define a key-value pair within a mapping:
+
+
+mapping(address => uint) map;
+​
+map[0xc0ffee254729296a45a3885639AC7E10F9d54979] = 5;
+Nested Mappings
+Below are some restrictions regarding mappings:
+
+Keys can be any simple type (i.e. types associated with a singular value)
+Values can be any type
+Since values can be any type, and mappings are types by definition, this implies that we can map keys to mappings! Therefore, the following is legal syntax:
+
+
+mapping(uint => mapping(uint => address)) mapTwo;
+To work with inner mappings, the following code snippet gives an idea as to how to access such values:
+
+
+address addr = mapTwo[5][6];
+
+
+Structs
+The next type of data structure that we will examine are structs. For those who have worked with C++ or any other similar programming languages, structs in Solidity are the same concept. Structs, or structures, are data structures which allow us to group multiple values. We can think of structs as very basic classes, except that they lack any sort of behavior and are solely used to store information. Like mappings, we first must define the layout of a struct within the body of a smart contract; below is an example of how we would do so:
+
+
+struct Person {
+    uint256 age;
+    string name;
+}
+To create an instance of a struct as a state variable, we can use the following syntax:
+
+
+Person person = Person(5, "Rodrigo");
+If you try using the syntax above in the body of a function, you will get an error regarding the location of the person variable. Since structs are a grouping of values, we must explictly state where these values are stored (either in memory or in storage). Therefore, we would want to use the following:
+
+
+Person memory person = Person(5, "Rodrigo")
+Understanding Memory vs Storage
+In Solidity, storage and memory refer to where data is stored:
+
+Storage: Data stored permanently on the blockchain. This is where state variables live, and any changes to storage persist across function calls. Reading from and writing to storage costs gas, making it more expensive.
+
+Memory: Temporary data that exists only during the execution of a function. Once the function completes, memory is cleared. Using memory is cheaper in terms of gas costs, but the data doesn't persist after the function ends.
+
+When creating structs inside functions, Solidity requires you to specify the location because it needs to know whether you're creating a temporary copy (memory) or modifying persistent data (storage). For most cases where you're just working with data within a function, you'll use memory.
+
+Static Arrays
+The majority of programming languages provide some built-in data structures similar to lists. Solidity is no different in that it provides two types of list-like data structures:
+
+Static arrays
+Dynamic Arrays
+Focusing first on static arrays, these are lists whose length is fixed at the time of initialization. This means that once a static array has been initialized, its length will never change. Below is the syntax to declare a static array:
+
+
+<array-type>[<array-size>] <array-name>;
+Below is an example of declaring a static array:
+
+
+uint[5] arr;
+With regards to declaring the value of a static array, we have two options:
+
+to declare it in memory, or
+to declare it in storage This will not change the way in which we declare and define them, but we'll see their differences after going through their basic syntax. We'll use a memory array as an example.
+For declaring an array we might do the following:
+
+
+<array-type>[<array-size>] memory <array-name>;
+Then, we could declare individual values via indexing; an example of this can be found below:
+
+
+function test() public {
+        uint[5] memory arr;
+        arr[2] = 4;
+    }
+If we want to both declare and define a static array in memory, we can use the following:
+
+
+uint8[5] memory arr = [1, 2, 3, 4, 5];
+Key Differences: Memory vs Storage Arrays
+So, if they are declared and defined in the same way, what makes static arrays in memory or storage different from each other? (appart from where they are stored)
+
+The answer is in how they're laid out and accessed:
+
+Storage Arrays:
+
+Packed Layout: Elements are packed efficiently to minimize gas costs. For example, a uint8[4] array in storage occupies a single 32-byte slot, with each uint8 element taking up 1 byte. This packing optimization reduces storage costs significantly.
+Reference: See Layout of State Variables in Storage in the Solidity documentation.
+Memory Arrays:
+
+Aligned Layout: Each element occupies a full 32-byte slot, regardless of its actual size. This alignment is designed for efficient EVM access. For example, a uint8[4] array in memory consumes 128 bytes (4 elements × 32 bytes each), even though each element only needs 1 byte.
+Reference: See Layout in Memory in the Solidity documentation.
+These layout differences mean that:
+
+Storage arrays are more gas-efficient for storing data long-term due to packing
+Memory arrays are optimized for fast read/write access during function execution
+The same array type can consume vastly different amounts of space depending on its location
+Dynamic Arrays
+Dynamic arrays differ from static arrays in a key way: static arrays have a size that must be known at compile time (like uint[5]), while dynamic arrays can have a size determined at runtime. However, the behavior of dynamic arrays depends on whether they're in storage or memory.
+
+Dynamic Arrays in Storage
+When declared as state variables, dynamic arrays are stored in storage and can be resized dynamically throughout the contract's lifetime. Below is an example of how we would declare a dynamic array in storage:
+
+
+<array-type>[] <array-name>;
+By default, a dynamic array in storage will be empty (in contrast with static arrays, which will be filled with the default value of the array type). Therefore, we can use the following associated methods to manipulate the state of a dynamic array:
+
+push: pushes an element to the end of the dynamic array
+pop: removes the last element of a dynamic array
+Below is an example of the methods above in action:
+
+
+uint[] arr;
+function test() public {
+    arr.push(1);
+    arr.pop();
+}
+Dynamic Arrays in Memory
+Dynamic arrays can also be created in memory, but with important restrictions:
+
+Size determined at runtime: Unlike static arrays (where size is compile-time), dynamic arrays in memory can have their size determined at runtime using the new keyword
+Fixed size once created: Once allocated, the size cannot change (no push or pop methods)
+Temporary: Memory arrays only exist during function execution
+Here's the key difference:
+
+
+function example(uint size) public {
+    // Static array: size must be known at compile time
+    uint[5] memory staticArr;  // Size is hardcoded
+    
+    // Dynamic array in memory: size can be determined at runtime
+    uint[] memory dynamicArr = new uint[](size);  // Size comes from parameter
+    // dynamicArr.push(1);  // Error: push/pop not available in memory
+}
+The distinction between static and dynamic arrays is about when the size is determined (compile-time vs runtime). Dynamic arrays in storage can grow/shrink, while dynamic arrays in memory have a runtime-determined size that becomes fixed once created.
