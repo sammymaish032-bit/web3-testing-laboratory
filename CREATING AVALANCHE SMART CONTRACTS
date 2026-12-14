@@ -61,3 +61,90 @@ Let's look at the different parameters:
 to: address of an account or a smart contract
 sig: The function signature of a function of the smart contract, e.g. "getNum()(uint)". In this example our function does not have any arguments and returns a single value of type uint.
 args: The arguments of that function (can be multiple or none)
+
+Private Key Management with Foundry
+We need to pay for the fees of transactions that manipulate the state (deploying a contract, sending tokens or calling a non-view function of a smart contract). The ewoq address is an address where the private key is commonly known:
+
+Address: 0x8db97C7cEcE249c2b98bDC0226Cc4C2A57BF52FC
+
+Private Key: 56289e99c94b6912bfc12adc093c9b51124f0dc54ac7a766b2bc5ccf558d8027
+
+Do not send any funds on any public blockchain to the ewoq address. The funds will most likely be lost immediately.
+
+When you create an Avalanche L1 you will be offered an option to configure the initial token allocation. The second option will allocate 1m tokens to that address so you can easily deploy all contracts and pay for the transactions from that address:
+
+? How would you like to distribute funds: 
+    Airdrop 1 million tokens to a newly generate address (stored key)
+  ▸ Airdrop 1 million tokens to the default ewoq address (do not use in production)
+    Customize your airdrop
+    Go back to previous step
+The private key for the ewoq address is already stored in the environment variable $PK in the Avalanche Starter Kit. Therefore, we can easily access it by using the following flag for the transactions:
+
+--private-key $PK
+This address is obviously not suitable for any production use, since the private key is publicly known. We will look into how we can manage key for the deployment to the Fuji Testnet and the Mainnet later in this course.
+
+
+RPC URLs
+To issue our transactions, we need to send them to an RPC server. You can put the RPC URL directly after the --rpc-url flag. Foundry also allows to configure aliases for the URLs to make it more simple for you to send the transactions in shorter commands.
+
+--rpc-url local-c
+These aliases are defined in the foundry.toml file in the root of the Avalanche Starter Kit.
+
+[profile.default]
+evm_version = "cancun"  # Required for Avalanche (Pectra not yet supported)
+
+[rpc_endpoints]
+local-c = "http://localhost:9650/ext/bc/C/rpc"
+myblockchain = "http://localhost:9650/ext/bc/myblockchain/rpc"
+fuji-c = "https://api.avax-test.network/ext/bc/C/rpc"
+dispatch = "https://subnets.avax.network/dispatch/testnet/rpc"
+EVM Version Required: The evm_version = "cancun" setting is required when deploying to Avalanche. Solidity v0.8.30+ defaults to Pectra, which uses opcodes not yet supported on Avalanche. Without this setting, your contracts may fail to deploy or behave unexpectedly.
+
+The RPC URLs defined by default are the following:
+
+local-c: The C-Chain of your local Avalanche network
+myblockchain: An Avalanche L1 on your local Avalanche network called myblockchain
+fuji-c: The C-Chain of the Fuji Testnet
+dispatch: An Avalanche L1 on the Fuji Testnet called Dispatch. It was specifically created for testing Avalanche Interchain Messaging dApps.
+The ability to use an RPC with the name of our L1 comes from the alias API in our nodes. You can read more about it here.
+
+Feel free to add more RPC URLs to Avalanche L1s you create. You can also add more aliases for the RPC URLs to make it easier for you to send transactions to them.
+
+
+FOUNDRY:::::
+FOUNDRY BOOK: https://book.getfoundry.sh/
+
+
+################################     STEPS    #############################
+
+Alright, let's create our first contract. Head to the Avalanche Starter Kit Codespace and create a new folder called my-contracts in the contracts folder.
+
+Remember, when restarting your Avalanche Starter Kit Codespace, you should restart your Avalanche network running the command avalanche network start in the terminal
+
+Now in there create a new file called HelloWorld.sol and paste the following contents:
+
+
+contract HelloWorld {
+    function sayHello() public pure returns (string memory) {
+        return "Hello World";
+    }
+}
+Now let's deploy the contract:
+
+
+forge create --rpc-url local-c --private-key $PK contracts/my-contracts/HelloWorld.sol:HelloWorld --broadcast
+If deployed successfully we should see something like this:
+
+
+[⠒]
+Deployer: 0x8db97C7cEcE249c2b98bDC0226Cc4C2A57BF52FC
+Deployed to: 0x52C84043CD9c865236f11d9Fc9F56aa003c1f922
+Transaction hash: 0x28247e1292e9489c3b51456e2b848eeb6b82ccbcda18836a638f5d81605ac508
+This means we have deployed our contract to the address 0x52C84043CD9c865236f11d9Fc9F56aa003c1f922. Using this address we can now call our contract:
+
+
+cast call --rpc-url local-c 0x52C84043CD9c865236f11d9Fc9F56aa003c1f922 "sayHello()(string)"
+Don't forget to replace the contract address with the one your contract was deployed to. The result should look like this:
+
+
+"Hello World"
