@@ -90,6 +90,17 @@ Real monetary value               	None	                                        
 
 code:     avalanche network start
 
+
+###########################  CREATING CONTRACTS WITH SOLIDITY ############################################
+
+Code snippet to create a contract A
+
+contract A {
+    function getOne() public pure returns(uint) {
+        return 1;
+    }
+}
+
 Then go to ports and right click , go to port 9650 and make it public
 
 to stop :  avalanche network stop
